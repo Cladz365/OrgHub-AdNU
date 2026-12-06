@@ -12,12 +12,16 @@ cloudinary.config(
 class UploadService:
     @staticmethod
     def save_image(file):
+        return UploadService.save_file(file, resource_type="image")
+
+    @staticmethod
+    def save_file(file, resource_type="auto"):
         if not file or file.filename == "":
             return None
             
         try:
             # Upload directly to Cloudinary
-            upload_result = cloudinary.uploader.upload(file)
+            upload_result = cloudinary.uploader.upload(file, resource_type=resource_type)
             
             # Return the permanent HTTPS URL
             return upload_result.get("secure_url")

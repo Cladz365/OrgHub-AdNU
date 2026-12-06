@@ -10,7 +10,6 @@
         {% for order in orders %}
             <div style="background: #fff; border: 1px solid #eee; padding: 25px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
                 
-                <!-- Order Header -->
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px;">
                     <div>
                         <h3 style="margin: 0 0 5px 0; color: #003366;">Order #{{ order.id }}</h3>
@@ -18,7 +17,6 @@
                         <small style="color: #888;">Placed on: {{ order.created_at.strftime('%b %d, %Y') }}</small>
                     </div>
                     
-                    <!-- Status Badge -->
                     <span style="padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; text-transform: uppercase;
                         {% if order.status == 'Pending' %}background: #fff3cd; color: #856404;
                         {% elif order.status == 'Ready for Pickup' %}background: #d4edda; color: #155724;
@@ -27,7 +25,6 @@
                     </span>
                 </div>
 
-                <!-- Order Items -->
                 <div style="margin-bottom: 20px;">
                     {% for item in order.items %}
                         <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px;">
@@ -37,7 +34,6 @@
                     {% endfor %}
                 </div>
 
-                <!-- Pickup Instructions -->
                 {% if order.status == 'Ready for Pickup' and order.pickup_instructions %}
                     <div style="background: #e8f5e9; border-left: 4px solid #28a745; padding: 15px; border-radius: 4px;">
                         <strong style="color: #155724; display: block; margin-bottom: 5px;">📦 Pickup Instructions from {{ order.organization.name }}:</strong>

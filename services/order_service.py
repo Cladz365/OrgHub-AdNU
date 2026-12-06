@@ -5,7 +5,9 @@ class OrderService:
     @staticmethod
     def create_order(student_id, product_id, quantity=1):
         product = Product.query.get(product_id)
-        if not product or product.stock < quantity:
+        if not product or not product.organization or not product.organization.is_approved:
+            return False, "Organization is not active or item is unavailable."
+        if product.stock < quantity:
             return False, "Item is out of stock or unavailable."
 
         # 1. Create the Order

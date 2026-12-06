@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Registration Status | {{ org.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 30px auto;">
+    <div style="background: white; padding: 35px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
+            <div>
+                <h1 style="color: var(--primary-blue); font-size: 28px; margin-bottom: 6px;">{{ org.name }}</h1>
+                <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-red);">
+                    {{ org.category.replace('-', ' ') }}
+                </span>
+            </div>
+
+            {% if org.status == 'pending' %}
+                <span style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; text-transform: uppercase;">
+                    Pending Validation
+                </span>
+            {% elif org.status == 'rejected' %}
+                <span style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; text-transform: uppercase;">
+                    Registration Rejected
+                </span>
+            {% endif %}
+        </div>
+
+        {% if org.status == 'pending' %}
+            <div style="background: #fff8e6; border-left: 4px solid #e67e22; padding: 16px 20px; border-radius: 6px; margin-bottom: 25px;">
+                <h3 style="margin: 0 0 6px 0; color: #856404; font-size: 16px;">Awaiting Moderator Approval</h3>
+                <p style="margin: 0; color: #6c5300; font-size: 14px; line-height: 1.5;">
+                    Your organization registration has been submitted and is currently being reviewed by Orghub moderators.
+                    Dashboard features (announcements, merch store, and orders) and your public organization page will be unlocked once approved.
+                </p>
+            </div>
+        {% elif org.status == 'rejected' %}
+            <div style="background: #fdecea; border-left: 4px solid #dc3545; padding: 16px 20px; border-radius: 6px; margin-bottom: 25px;">
+                <h3 style="margin: 0 0 6px 0; color: #721c24; font-size: 16px;">Action Required: Registration Not Approved</h3>
+                <p style="margin: 0 0 10px 0; color: #721c24; font-size: 14px; line-height: 1.5;">
+                    Your organization registration was rejected by a moderator. Please review the feedback below, update your details, and resubmit.
+                </p>
+                {% if org.review_remarks %}
+                    <div style="background: white; padding: 12px 14px; border-radius: 6px; border: 1px solid #f5c6cb; color: #333; font-size: 14px;">
+                        <strong>Moderator Remarks:</strong> {{ org.review_remarks }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div style="background: #f9fafb; border: 1px solid #eee; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: var(--primary-blue); font-size: 16px; margin-bottom: 14px;">Submitted Registration Details</h3>
+            <div style="display: grid; gap: 10px; font-size: 14px;">
+                <div><strong>Submitted:</strong> {{ (org.submitted_at or org.created_at).strftime('%b %d, %Y %I:%M %p') }}</div>
+                <div><strong>Faculty / Moderator Adviser:</strong> {{ org.adviser_name or 'Not specified' }}</div>
+                <div><strong>Official Contact Email:</strong> {{ org.contact_email or 'Not specified' }}</div>
+                <div><strong>Description:</strong> {{ org.bio or 'None provided' }}</div>
+                {% if org.registration_notes %}
+                    <div><strong>Verification Notes:</strong> {{ org.registration_notes }}</div>
+                {% endif %}
+                {% if org.proof_document_url %}
+                    <div>
+                        <strong>Proof Document:</strong>
+                        <a href="{{ org.proof_document_url }}" target="_blank" style="font-weight: 600;">View Attachment &rarr;</a>
+                    </div>
+                {% endif %}
+                {% if org.reviewed_at %}
+                    <div><strong>Last Reviewed:</strong> {{ org.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            {% if org.status == 'rejected' %}
+                <a href="{{ url_for('dashboard.resubmit_org') }}" class="btn btn-primary">Edit &amp; Resubmit Registration</a>
+            {% endif %}
+            <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" style="background: #eef2f5; color: var(--primary-blue); padding: 12px 20px; border-radius: 6px; font-weight: 600;">Preview Page</a>
+            <a href="{{ url_for('home.index') }}" style="background: #f4f7f6; color: #555; padding: 12px 20px; border-radius: 6px; font-weight: 600;">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,30 +1,76 @@
 {% extends "base.html" %}
 
-{% block title %}Setup Organization | OrgHub{% endblock %}
+{% block title %}{% if org %}Resubmit Organization{% else %}Register Organization{% endif %} | OrgHub{% endblock %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-    <h2 style="color: #003366; margin-bottom: 10px;">Setup Your Organization</h2>
-    <p style="color: #666; margin-bottom: 20px;">Create your official page on OrgHub to start posting announcements and merch.</p>
-    
-    <form method="POST">
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label style="font-weight: 600; display: block; margin-bottom: 5px;">Organization Name</label>
-            <input type="text" name="name" placeholder="e.g., Computer Science Society" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+{% set current_name = form_data.get('name') if form_data else (org.name if org else '') %}
+{% set current_category = form_data.get('category') if form_data else (org.category if org else '') %}
+{% set current_adviser = form_data.get('adviser_name') if form_data else (org.adviser_name if org else '') %}
+{% set current_email = form_data.get('contact_email') if form_data else (org.contact_email if org else '') %}
+{% set current_bio = form_data.get('bio') if form_data else (org.bio if org else '') %}
+{% set current_notes = form_data.get('registration_notes') if form_data else (org.registration_notes if org else '') %}
+{% set current_proof_url = form_data.get('proof_url') if form_data else (org.proof_document_url if org else '') %}
+
+<div style="max-width: 650px; margin: 30px auto; background: white; padding: 35px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border-color);">
+    <h2 style="color: #003366; margin-bottom: 8px;">
+        {% if org %}Resubmit Organization Registration{% else %}Register Your Student Organization{% endif %}
+    </h2>
+    <p style="color: #666; margin-bottom: 20px; font-size: 14px;">
+        Submit your organization's official details for validation by platform moderators. Your page will go live once approved.
+    </p>
+
+    {% if org and org.review_remarks %}
+        <div style="background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; padding: 14px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 14px;">
+            <strong>Moderator Remarks:</strong> {{ org.review_remarks }}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <div style="margin-bottom: 16px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">Organization Name *</label>
+            <input type="text" name="name" value="{{ current_name or '' }}" placeholder="e.g., Computer Science Society" required>
         </div>
 
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label style="font-weight: 600; display: block; margin-bottom: 5px;">Category</label>
-            <select name="category" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
-                <option value="" disabled selected>Select a category</option>
-                <option value="curricular">Curricular</option>
-                <option value="extra-curricular">Extra-Curricular</option>
-                <option value="department">Department</option>
+        <div style="margin-bottom: 16px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">Category *</label>
+            <select name="category" required>
+                <option value="" disabled {% if not current_category %}selected{% endif %}>Select a category</option>
+                <option value="curricular" {% if current_category == 'curricular' %}selected{% endif %}>Curricular</option>
+                <option value="extra-curricular" {% if current_category == 'extra-curricular' %}selected{% endif %}>Extra-Curricular</option>
+                <option value="department" {% if current_category == 'department' %}selected{% endif %}>Department</option>
             </select>
         </div>
 
-        <button type="submit" style="width: 100%; background: #003366; color: white; padding: 12px; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
-            Create Profile
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 16px;">
+            <div>
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">Moderator / Faculty Adviser *</label>
+                <input type="text" name="adviser_name" value="{{ current_adviser or '' }}" placeholder="e.g., Prof. Maria Santos" required>
+            </div>
+            <div>
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">Official Org Email *</label>
+                <input type="email" name="contact_email" value="{{ current_email or '' }}" placeholder="org@gbox.adnu.edu.ph" required>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">Organization Description / Mission *</label>
+            <textarea name="bio" rows="4" placeholder="Describe your organization's purpose, activities, and members..." required>{{ current_bio or '' }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">Accreditation / Verification Notes (Optional)</label>
+            <textarea name="registration_notes" rows="3" placeholder="Provide OSA accreditation number, officer roles, or any verification details for moderators...">{{ current_notes or '' }}</textarea>
+        </div>
+
+        <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 22px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">Supporting Proof Document (Optional)</label>
+            <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Upload an endorsement letter / accreditation image or provide a document link.</p>
+            <input type="file" name="proof_document" accept="image/*,.pdf" style="width: 100%; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px;">
+            <input type="url" name="proof_url" value="{{ current_proof_url or '' }}" placeholder="Or paste a link to accreditation/endorsement document (https://...)">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 15px;">
+            {% if org %}Resubmit for Moderator Approval{% else %}Submit for Moderator Approval{% endif %}
         </button>
     </form>
 </div>

@@ -4,19 +4,16 @@
     <h1>Manage Orders</h1>
 </div>
 
-<!-- TABS FOR ACTIVE VS COMPLETED -->
 <div style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px;">
     <button class="tab-btn active" onclick="switchTab('active', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #003366; color: white; cursor: pointer; font-weight: 600;">Active Orders ({{ active_orders|length }})</button>
     
     <button class="tab-btn" onclick="switchTab('history', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; cursor: pointer; font-weight: 600;">Order History ({{ completed_orders|length }})</button>
 </div>
 
-<!-- ACTIVE ORDERS TAB -->
 <div id="tab-active" style="display: block;">
     {% if active_orders %}
         <div style="display: flex; flex-direction: column; gap: 20px;">
             {% for order in active_orders %}
-                <!-- Include the order card HTML here -->
                 <div style="background: #fff; border: 1px solid #eee; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid {% if order.status == 'Pending' %}#ffc107{% else %}#28a745{% endif %};">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
                         <div>
@@ -66,7 +63,6 @@
     {% endif %}
 </div>
 
-<!-- COMPLETED ORDERS TAB -->
 <div id="tab-history" style="display: none;">
     {% if completed_orders %}
         <div style="display: flex; flex-direction: column; gap: 15px;">
@@ -89,7 +85,6 @@
     {% endif %}
 </div>
 
-<!-- Tab Switching Logic -->
 <script>
     function switchTab(tabName, btnElement) {
         // Hide all tabs

@@ -6,5 +6,10 @@ class User(db.Model):
     full_name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    role = db.Column(db.String(20), nullable=False, default='student') # 'student' or 'org_admin'
-    organization = db.relationship('Organization', backref='admin_user', uselist=False)
+    role = db.Column(db.String(20), nullable=False, default='student')
+    organization = db.relationship(
+        'Organization',
+        foreign_keys='Organization.user_id',
+        backref='admin_user',
+        uselist=False
+    )

@@ -82,7 +82,12 @@
     }
 </style>
 
-<!-- Profile Header -->
+{% if not org.is_approved %}
+<div style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-left: 4px solid #e67e22; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 600;">
+    Preview Mode &mdash; This organization's registration is currently <strong>{{ org.status|upper }}</strong> and is not visible to students until approved by a moderator.
+</div>
+{% endif %}
+
 <div class="profile-header">
     {% if org.cover_image_url %}
         <img src="{{ org.cover_image_url if org.cover_image_url.startswith('http') else url_for('static', filename=org.cover_image_url) }}" class="cover-photo">
@@ -102,7 +107,6 @@
             <span class="profile-category">{{ org.category.replace('-', ' ') }}</span>
         </div>
         
-        <!-- Admin Quick Access -->
         {% if session.get('role') == 'org_admin' and session.get('user_id') == org.user_id %}
             <div style="margin-left: auto;">
                 <a href="{{ url_for('dashboard.settings') }}" style="background: #003366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600;">Edit Page</a>
@@ -112,7 +116,6 @@
 </div>
 
 <div class="profile-layout">
-    <!-- LEFT COLUMN: About & Links -->
     <div>
         <div class="card">
             <h3>About Us</h3>
@@ -131,14 +134,11 @@
         {% endif %}
     </div>
 
-    <!-- RIGHT COLUMN: Merch & Announcements -->
     <div>
-        <!-- Merch Store -->
         <div class="card">
             <div class="merch-header-container">
                 <h3>Merch Store</h3>
                 
-                <!-- MERCH SEARCH BAR -->
                 <form method="GET" action="{{ url_for('home.public_org_page', slug=org.slug) }}" style="display: flex; gap: 5px; align-items: center;">
                     <input type="text" name="merch_search" value="{{ merch_search }}" placeholder="Search merch..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 180px;">
                     <button type="submit" style="padding: 8px 15px; background: #003366; color: white; border: none; border-radius: 4px; cursor: pointer; width: auto; font-weight: bold;">Search</button>
@@ -181,7 +181,6 @@
             {% endif %}
         </div>
 
-        <!-- Announcements -->
         <div class="card">
             <h3>Announcements</h3>
             {% if org.announcements %}
@@ -193,7 +192,6 @@
                              data-content="{{ post.content }}"
                              data-image="{{ post.image_url if post.image_url and post.image_url.startswith('http') else (url_for('static', filename=post.image_url) if post.image_url else '') }}"                             onclick="handleAnnouncementClick(this)">
                             <div class="news-text">
-                                <!-- RESTORED THE ORG NAME AND ORANGE LINE HERE -->
                                 <div class="news-header-container">
                                     <span class="news-org">{{ org.name }}</span>
                                     <div class="news-line"></div>
@@ -216,7 +214,6 @@
     </div>
 </div>
 
-<!-- MERCH MODAL -->
 <div id="merchModal" class="modal-overlay">
     <div class="modal-content">
         <span class="close-modal" onclick="closeMerchModal()">&times;</span>
@@ -226,14 +223,12 @@
         <p id="merchModalDesc" style="color: #444; line-height: 1.6; white-space: pre-wrap; word-break: break-word;"></p>
         <p id="merchModalStock" style="font-weight: bold; color: #c0392b;"></p>
         
-        <!-- CHECKOUT FORM -->
         <form id="checkoutForm" method="POST" action="" style="margin-top: 20px;">
             <button type="submit" id="checkoutBtn" style="width: 100%; padding: 12px; background: #003366; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;">Order Item (Pay at Pickup)</button>
         </form>
     </div>
 </div>
 
-<!-- ANNOUNCEMENT MODAL -->
 <div id="announcementModal" class="modal-overlay">
     <div class="modal-content">
         <span class="close-modal" onclick="closeAnnouncementModal()">&times;</span>
@@ -248,7 +243,6 @@
     </div>
 </div>
 
-<!-- Scripts -->
 <script>
     // --- MERCH MODAL LOGIC ---
     function handleMerchClick(element) {
