@@ -15,12 +15,10 @@
 </style>
 
 <div class="dash-container">
-    <!-- Sidebar -->
     <div class="dash-sidebar">
         <h3>{{ org.name }}</h3>
         <a href="{{ url_for('dashboard.merch') }}" class="{% if 'merch' in request.endpoint %}active{% endif %}">Merch Store</a>
         
-        <!-- NEW ORDERS LINK WITH BADGE -->
         <a href="{{ url_for('dashboard.orders') }}" class="{% if request.endpoint == 'dashboard.orders' %}active{% endif %}">
             Orders 
             {% if pending_orders_count > 0 %}
@@ -36,7 +34,6 @@
         <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="color: #28a745;">View Public Page &rarr;</a>
     </div>
 
-    <!-- Main Content Area -->
     <div class="dash-main">
         {% block dashboard_content %}{% endblock %}
     </div>

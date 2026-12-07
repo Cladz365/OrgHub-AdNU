@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}OrgHub AdNU{% endblock %} | AdNU</title>
     
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
@@ -104,23 +103,27 @@
 </head>
 <body>
 
-    <!-- NAVBAR -->
     <nav class="navbar">
         <a href="{{ url_for('home.index') }}" class="nav-brand">OrgHub<span>AdNU</span></a>
         
         <div class="nav-links">
             {% if session.get("user_id") %}
                 
-                <!-- Org Admin Links -->
                 {% if session.get("role") == "org_admin" %}
                     <a href="{{ url_for('dashboard.index') }}" class="nav-btn">Dashboard</a>
                 
-                <!-- Student Links -->
+                {% elif session.get("role") == "moderator" %}
+                    <a href="{{ url_for('moderation.index') }}" class="nav-btn">
+                        Moderation
+                        {% if pending_orgs_count > 0 %}
+                            <span style="background: #dc3545; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; margin-left: 6px;">{{ pending_orgs_count }}</span>
+                        {% endif %}
+                    </a>
+
                 {% else %}
                     <a href="{{ url_for('orders.my_orders') }}">My Orders</a>
                 {% endif %}
                 
-                <!-- Profile Dropdown -->
                 <div class="profile-dropdown">
                     <div class="dropdown-toggle">
                         Hi, {{ session["user_name"].split()[0] }} 
@@ -131,9 +134,10 @@
                             <h4>{{ session["user_name"] }}</h4>
                             <p>{{ session["user_email"] }}</p>
                         </div>
-                        {% if session.get("role") != "org_admin" %}
+                        {% if session.get("role") not in ["org_admin", "moderator"] %}
                             <a href="{{ url_for('profile.index') }}">My Profile</a>
-                        {% else %}
+                        {% elif session.get("role") == "moderator" %}
+                            <a href="{{ url_for('moderation.index') }}">Moderation Panel</a>
                         {% endif %}
                         <a href="{{ url_for('auth.logout') }}" style="color: #dc3545; border-top: 1px solid #eee;">Logout</a>
                     </div>
@@ -146,7 +150,6 @@
         </div>
     </nav>
 
-    <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages() %}
         {% if messages %}
             <div class="flash-container">
@@ -157,12 +160,10 @@
         {% endif %}
     {% endwith %}
 
-    <!-- MAIN CONTENT -->
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- FOOTER -->
     <footer class="footer">
         &copy; 2026 OrgHub AdNU. All rights reserved.
     </footer>

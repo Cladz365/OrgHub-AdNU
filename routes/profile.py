@@ -9,9 +9,10 @@ profile_bp = Blueprint("profile", __name__, url_prefix="/profile")
 def index():
     user = User.query.get(session["user_id"])
     
-    # If an Org Admin somehow lands here, send them to their dashboard
     if user.role == 'org_admin':
         return redirect(url_for('dashboard.index'))
+    if user.role == 'moderator':
+        return redirect(url_for('moderation.index'))
         
     # Get order stats for the student
     orders = Order.query.filter_by(student_id=user.user_id).order_by(Order.created_at.desc()).all()

@@ -1,5 +1,5 @@
 import json
-from flask import Blueprint, render_template, request, session, redirect, url_for
+from flask import Blueprint, render_template, request, session, redirect, url_for, abort
 from models import Organization, Announcement, PageView
 from extensions import db
 from sqlalchemy import desc, or_
@@ -20,8 +20,10 @@ def index():
     search_query = request.args.get("search", "").strip()
     category_filter = request.args.get("category", "").strip()
 
-    orgs_query = Organization.query
-    announcements_query = Announcement.query
+    orgs_query = Organization.query.filter(Organization.status == Organization.STATUS_APPROVED)
+    announcements_query = Announcement.query.join(Organization).filter(
+        Organization.status == Organization.STATUS_APPROVED
+    )
 
     if search_query:
         # Search Orgs by Name
@@ -32,15 +34,14 @@ def index():
             or_(
                 Announcement.title.ilike(f"%{search_query}%"),
                 Announcement.content.ilike(f"%{search_query}%"),
-                Announcement.organization.has(Organization.name.ilike(f"%{search_query}%")) # <-- NEW: Search by Org Name
+                Organization.name.ilike(f"%{search_query}%"),
             )
         )
 
     # Apply Category Filter
-    if category_filter and category_filter in ['curricular', 'extra-curricular', 'department']:
-        orgs_query = orgs_query.filter_by(category=category_filter)
-        # If filtering by category, hide announcements from other categories
-        announcements_query = announcements_query.join(Organization).filter(Organization.category == category_filter)
+    if category_filter and category_filter in Organization.VALID_CATEGORIES:
+        orgs_query = orgs_query.filter(Organization.category == category_filter)
+        announcements_query = announcements_query.filter(Organization.category == category_filter)
 
     # Fetch Results
     recent_announcements = announcements_query.order_by(desc(Announcement.created_at)).limit(10).all()
@@ -67,6 +68,11 @@ def index():
 @home_bp.route("/org/<slug>")
 def public_org_page(slug):
     org = Organization.query.filter_by(slug=slug).first_or_404()
+
+    is_moderator = session.get("role") == "moderator"
+    is_owner = session.get("role") == "org_admin" and session.get("user_id") == org.user_id
+    if not org.is_approved and not (is_moderator or is_owner):
+        abort(404)
     
     org_links = []
     if org.links:
@@ -82,13 +88,14 @@ def public_org_page(slug):
     else:
         filtered_products = org.products
 
-    try:
-        new_view = PageView(org_id=org.id)
-        db.session.add(new_view)
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        print(f"Failed to save PageView: {e}")
+    if org.is_approved:
+        try:
+            new_view = PageView(org_id=org.id)
+            db.session.add(new_view)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"Failed to save PageView: {e}")
     
     return render_template(
         "org_page.html", 

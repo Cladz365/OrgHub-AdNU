@@ -9,7 +9,6 @@
     </div>
 
     <form method="POST" enctype="multipart/form-data">
-        <!-- Basic Info -->
         <div style="margin-bottom: 20px;">
             <label style="font-weight: 600; display: block; margin-bottom: 5px;">Organization Name</label>
             <input type="text" name="name" value="{{ org.name }}" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
@@ -20,7 +19,6 @@
             <textarea name="bio" rows="4" placeholder="Tell students about your org..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">{{ org.bio or '' }}</textarea>
         </div>
 
-        <!-- Links Section -->
         <div style="margin-top: 30px; margin-bottom: 30px; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #eee;">
             <h3 style="margin-top: 0; font-size: 16px; color: #003366;">Organization Links</h3>
             <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Add links to your social media, website, or contact forms.</p>
@@ -38,7 +36,6 @@
             <button type="button" onclick="addLinkRow()" style="background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; width: auto !important; margin-top: 10px;">+ Add Link</button>
         </div>
 
-        <!-- Images Section -->
         <div style="margin-bottom: 20px;">
             <label style="font-weight: 600; display: block; margin-bottom: 5px;">Logo (Square image recommended)</label>
             {% if org.logo_url %}
