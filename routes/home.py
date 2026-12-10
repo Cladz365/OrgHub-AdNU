@@ -22,7 +22,8 @@ def index():
 
     orgs_query = Organization.query.filter(Organization.status == Organization.STATUS_APPROVED)
     announcements_query = Announcement.query.join(Organization).filter(
-        Organization.status == Organization.STATUS_APPROVED
+        Organization.status == Organization.STATUS_APPROVED,
+        Announcement.status == Announcement.STATUS_APPROVED,
     )
 
     if search_query:
@@ -97,10 +98,17 @@ def public_org_page(slug):
             db.session.rollback()
             print(f"Failed to save PageView: {e}")
     
+    approved_announcements = sorted(
+        [a for a in org.announcements if a.is_approved],
+        key=lambda x: x.created_at,
+        reverse=True,
+    )
+
     return render_template(
         "org_page.html", 
         org=org, 
         org_links=org_links, 
         products=filtered_products, 
+        announcements=approved_announcements,
         merch_search=merch_search
     )

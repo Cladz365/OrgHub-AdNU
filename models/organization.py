@@ -43,12 +43,30 @@ class Organization(db.Model):
 
 class Announcement(db.Model):
     __tablename__ = 'announcements'
+
+    STATUS_PENDING = 'pending'
+    STATUS_APPROVED = 'approved'
+    STATUS_REJECTED = 'rejected'
+    VALID_STATUSES = (STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED)
+
     id = db.Column(db.Integer, primary_key=True)
     org_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
     title = db.Column(db.String(200), nullable=False)
     content = db.Column(db.Text, nullable=False)
     image_url = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    status = db.Column(db.String(20), nullable=False, default=STATUS_PENDING)
+    submitted_at = db.Column(db.DateTime, default=datetime.utcnow)
+    reviewed_by = db.Column(db.Integer, db.ForeignKey('users.user_id'), nullable=True)
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+    review_remarks = db.Column(db.Text, nullable=True)
+
+    reviewer = db.relationship('User', foreign_keys=[reviewed_by])
+
+    @property
+    def is_approved(self):
+        return self.status == self.STATUS_APPROVED
 
 class Product(db.Model):
     __tablename__ = 'products'

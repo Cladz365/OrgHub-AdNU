@@ -19,7 +19,7 @@ def index():
         return render_template("dashboard/approval_status.html", org=org)
 
     # Get some quick stats for the overview
-    total_announcements = len(org.announcements)
+    total_announcements = len([a for a in org.announcements if a.is_approved])
     total_merch = len(org.products)
     total_views = PageView.query.filter_by(org_id=org.id).count()
 
@@ -37,8 +37,7 @@ def announcements():
     user = User.query.get(session["user_id"])
     org = user.organization
     
-    # Sort announcements newest first
-    posts = sorted(org.announcements, key=lambda x: x.created_at, reverse=True)
+    posts = sorted(org.announcements, key=lambda x: x.submitted_at or x.created_at, reverse=True)
     return render_template("dashboard/announcements.html", org=org, announcements=posts)
 
 @dashboard_bp.route("/setup", methods=["GET", "POST"])
@@ -142,8 +141,8 @@ def settings():
 @approved_org_required
 def create_announcement():
     user = User.query.get(session["user_id"])
-    title = request.form.get("title")
-    content = request.form.get("content")
+    title = (request.form.get("title") or "").strip()
+    content = (request.form.get("content") or "").strip()
     
     if title and content:
         OrgService.create_announcement(
@@ -151,11 +150,27 @@ def create_announcement():
             request.form, 
             request.files.get("image")
         )
-        flash("Announcement posted!")
+        flash("Announcement submitted! It is now pending moderator approval before being posted.")
     else:
         flash("Title and content are required.")
         
-    return redirect(url_for('dashboard.announcements')) # Redirect to the new page
+    return redirect(url_for('dashboard.announcements'))
+
+@dashboard_bp.route("/announcements/<int:announcement_id>/resubmit", methods=["POST"])
+@approved_org_required
+def resubmit_announcement(announcement_id):
+    user = User.query.get(session["user_id"])
+    success, result = OrgService.resubmit_announcement(
+        announcement_id,
+        user.organization.id,
+        request.form,
+        request.files.get("image"),
+    )
+    if success:
+        flash("Announcement updated and resubmitted for moderator approval!")
+    else:
+        flash(result)
+    return redirect(url_for('dashboard.announcements'))
 
 @dashboard_bp.route("/announcements/<int:announcement_id>/delete", methods=["POST"])
 @approved_org_required
