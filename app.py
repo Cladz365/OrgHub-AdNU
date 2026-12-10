@@ -1,5 +1,6 @@
 import click
 from flask import Flask
+from flask_migrate import Migrate
 from config import Config
 from extensions import db, bcrypt
 from routes import register_blueprints
@@ -7,6 +8,7 @@ from routes import register_blueprints
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    migrate = Migrate(app, db)
 
     db.init_app(app)
     bcrypt.init_app(app)
