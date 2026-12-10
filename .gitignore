@@ -11,4 +11,8 @@ __pycache__/
 # VS Code settings
 .vscode/
 
+# Local SQLite / Flask instance
+instance/
+*.db
+
 .DS_Store

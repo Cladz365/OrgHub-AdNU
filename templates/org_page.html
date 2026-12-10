@@ -183,9 +183,10 @@
 
         <div class="card">
             <h3>Announcements</h3>
-            {% if org.announcements %}
+            {% set visible_announcements = announcements if announcements is defined else (org.announcements|selectattr('is_approved')|sort(attribute='created_at', reverse=true)|list) %}
+            {% if visible_announcements %}
                 <div class="announcement-list">
-                    {% for post in org.announcements|sort(attribute='created_at', reverse=true) %}
+                    {% for post in visible_announcements %}
                         <div class="news-item" 
                              data-title="{{ post.title }}"
                              data-date="{{ post.created_at.strftime('%B %d, %Y') }}"

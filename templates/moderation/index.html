@@ -3,172 +3,359 @@
 
 {% block content %}
 <div style="margin-bottom: 25px;">
-    <h1 style="color: var(--primary-blue); font-size: 28px; margin-bottom: 5px;">Student Org Validation Panel</h1>
-    <p style="color: var(--text-light); font-size: 14px;">Review, validate, and approve student organization registrations before they go live on OrgHub.</p>
+    <h1 style="color: var(--primary-blue); font-size: 28px; margin-bottom: 5px;">Moderation &amp; Validation Panel</h1>
+    <p style="color: var(--text-light); font-size: 14px;">Review, validate, and approve student organization registrations and announcements before they go live on OrgHub.</p>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
-    <div style="background: #fff; padding: 22px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #e67e22;">
-        <h3 style="margin: 0; color: #666; font-size: 13px; text-transform: uppercase;">Pending Review</h3>
-        <p style="margin: 8px 0 0 0; font-size: 32px; font-weight: 800; color: #e67e22;">{{ pending_orgs|length }}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px;">
+    <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #e67e22;">
+        <h3 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Pending Orgs</h3>
+        <p style="margin: 8px 0 0 0; font-size: 30px; font-weight: 800; color: #e67e22;">{{ pending_orgs|length }}</p>
     </div>
-    <div style="background: #fff; padding: 22px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #28a745;">
-        <h3 style="margin: 0; color: #666; font-size: 13px; text-transform: uppercase;">Approved Orgs</h3>
-        <p style="margin: 8px 0 0 0; font-size: 32px; font-weight: 800; color: #28a745;">{{ approved_orgs|length }}</p>
+    <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #f39c12;">
+        <h3 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Pending Announcements</h3>
+        <p style="margin: 8px 0 0 0; font-size: 30px; font-weight: 800; color: #f39c12;">{{ pending_announcements|length }}</p>
     </div>
-    <div style="background: #fff; padding: 22px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #dc3545;">
-        <h3 style="margin: 0; color: #666; font-size: 13px; text-transform: uppercase;">Rejected Orgs</h3>
-        <p style="margin: 8px 0 0 0; font-size: 32px; font-weight: 800; color: #dc3545;">{{ rejected_orgs|length }}</p>
+    <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #28a745;">
+        <h3 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Approved Orgs</h3>
+        <p style="margin: 8px 0 0 0; font-size: 30px; font-weight: 800; color: #28a745;">{{ approved_orgs|length }}</p>
+    </div>
+    <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: var(--card-shadow); border-left: 4px solid #003366;">
+        <h3 style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase;">Approved Announcements</h3>
+        <p style="margin: 8px 0 0 0; font-size: 30px; font-weight: 800; color: #003366;">{{ approved_announcements|length }}</p>
     </div>
 </div>
 
-<div style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; flex-wrap: wrap;">
-    <button class="mod-tab-btn" onclick="switchModTab('pending', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #003366; color: white; font-weight: 600;">
-        Pending Review ({{ pending_orgs|length }})
+<div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+    <button id="section-btn-orgs" onclick="switchSection('orgs')" style="width: auto; padding: 12px 22px; border-radius: 8px; font-size: 15px; font-weight: 700; border: 2px solid #003366; background: {% if active_section != 'announcements' %}#003366{% else %}white{% endif %}; color: {% if active_section != 'announcements' %}white{% else %}#003366{% endif %};">
+        Organization Registrations
+        {% if pending_orgs|length > 0 %}
+            <span style="background: #e67e22; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 6px;">{{ pending_orgs|length }}</span>
+        {% endif %}
     </button>
-    <button class="mod-tab-btn" onclick="switchModTab('approved', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
-        Approved ({{ approved_orgs|length }})
-    </button>
-    <button class="mod-tab-btn" onclick="switchModTab('rejected', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
-        Rejected ({{ rejected_orgs|length }})
+    <button id="section-btn-announcements" onclick="switchSection('announcements')" style="width: auto; padding: 12px 22px; border-radius: 8px; font-size: 15px; font-weight: 700; border: 2px solid #003366; background: {% if active_section == 'announcements' %}#003366{% else %}white{% endif %}; color: {% if active_section == 'announcements' %}white{% else %}#003366{% endif %};">
+        Announcements Approval
+        {% if pending_announcements|length > 0 %}
+            <span style="background: #e67e22; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 6px;">{{ pending_announcements|length }}</span>
+        {% endif %}
     </button>
 </div>
 
-<div id="mod-tab-pending" style="display: block;">
-    {% if pending_orgs %}
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-            {% for org in pending_orgs %}
-                <div style="background: white; border: 1px solid #eee; border-left: 4px solid #e67e22; border-radius: 8px; padding: 24px; box-shadow: var(--card-shadow);">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
-                        <div>
-                            <h2 style="margin: 0 0 4px 0; color: var(--primary-blue); font-size: 22px;">{{ org.name }}</h2>
-                            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-red);">{{ org.category.replace('-', ' ') }}</span>
-                            <span style="color: #888; font-size: 12px; margin-left: 10px;">
-                                Submitted {{ (org.submitted_at or org.created_at).strftime('%b %d, %Y %I:%M %p') }}
-                            </span>
+<div id="mod-section-orgs" style="display: {% if active_section != 'announcements' %}block{% else %}none{% endif %};">
+    <div style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; flex-wrap: wrap;">
+        <button class="org-tab-btn" onclick="switchOrgTab('pending', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #003366; color: white; font-weight: 600;">
+            Pending Review ({{ pending_orgs|length }})
+        </button>
+        <button class="org-tab-btn" onclick="switchOrgTab('approved', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
+            Approved ({{ approved_orgs|length }})
+        </button>
+        <button class="org-tab-btn" onclick="switchOrgTab('rejected', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
+            Rejected ({{ rejected_orgs|length }})
+        </button>
+    </div>
+
+    <div id="org-tab-pending" style="display: block;">
+        {% if pending_orgs %}
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                {% for org in pending_orgs %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #e67e22; border-radius: 8px; padding: 24px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                            <div>
+                                <h2 style="margin: 0 0 4px 0; color: var(--primary-blue); font-size: 22px;">{{ org.name }}</h2>
+                                <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-red);">{{ org.category.replace('-', ' ') }}</span>
+                                <span style="color: #888; font-size: 12px; margin-left: 10px;">
+                                    Submitted {{ (org.submitted_at or org.created_at).strftime('%b %d, %Y %I:%M %p') }}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="background: #eef2f5; color: var(--primary-blue); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                                Preview Page &rarr;
+                            </a>
                         </div>
-                        <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="background: #eef2f5; color: var(--primary-blue); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;">
-                            Preview Page &rarr;
-                        </a>
-                    </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: #f9fafb; padding: 15px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;">
-                        <div><strong>Applicant:</strong> {{ org.admin_user.full_name }} ({{ org.admin_user.email }})</div>
-                        <div><strong>Adviser:</strong> {{ org.adviser_name or 'Not provided' }}</div>
-                        <div><strong>Official Email:</strong> {{ org.contact_email or 'Not provided' }}</div>
-                        {% if org.proof_document_url %}
-                            <div><strong>Proof Document:</strong> <a href="{{ org.proof_document_url }}" target="_blank" style="font-weight: 600;">View Attachment &rarr;</a></div>
-                        {% else %}
-                            <div><strong>Proof Document:</strong> <span style="color: #888;">None attached</span></div>
-                        {% endif %}
-                    </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: #f9fafb; padding: 15px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;">
+                            <div><strong>Applicant:</strong> {{ org.admin_user.full_name }} ({{ org.admin_user.email }})</div>
+                            <div><strong>Adviser:</strong> {{ org.adviser_name or 'Not provided' }}</div>
+                            <div><strong>Official Email:</strong> {{ org.contact_email or 'Not provided' }}</div>
+                            {% if org.proof_document_url %}
+                                <div><strong>Proof Document:</strong> <a href="{{ org.proof_document_url }}" target="_blank" style="font-weight: 600;">View Attachment &rarr;</a></div>
+                            {% else %}
+                                <div><strong>Proof Document:</strong> <span style="color: #888;">None attached</span></div>
+                            {% endif %}
+                        </div>
 
-                    <div style="margin-bottom: 15px; font-size: 14px; line-height: 1.6;">
-                        <p style="margin-bottom: 8px;"><strong>Description:</strong> {{ org.bio or 'No description provided.' }}</p>
-                        {% if org.registration_notes %}
-                            <p style="margin: 0;"><strong>Verification Notes:</strong> {{ org.registration_notes }}</p>
-                        {% endif %}
-                    </div>
+                        <div style="margin-bottom: 15px; font-size: 14px; line-height: 1.6;">
+                            <p style="margin-bottom: 8px;"><strong>Description:</strong> {{ org.bio or 'No description provided.' }}</p>
+                            {% if org.registration_notes %}
+                                <p style="margin: 0;"><strong>Verification Notes:</strong> {{ org.registration_notes }}</p>
+                            {% endif %}
+                        </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; border-top: 1px solid #eee; padding-top: 16px;">
-                        <form method="POST" action="{{ url_for('moderation.approve_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center;">
-                            <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 10px; font-size: 13px;">
-                            <button type="submit" style="background: #28a745; color: white; width: auto; padding: 10px 18px;">Approve</button>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; border-top: 1px solid #eee; padding-top: 16px;">
+                            <form method="POST" action="{{ url_for('moderation.approve_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 10px; font-size: 13px;">
+                                <button type="submit" style="background: #28a745; color: white; width: auto; padding: 10px 18px;">Approve</button>
+                            </form>
+
+                            <form method="POST" action="{{ url_for('moderation.reject_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" name="remarks" placeholder="Reason for rejection (required)" required style="flex: 1; padding: 10px; font-size: 13px;">
+                                <button type="submit" class="btn-danger" style="width: auto; padding: 10px 18px;">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light); font-size: 15px;">No pending organization registrations right now.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="org-tab-approved" style="display: none;">
+        {% if approved_orgs %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for org in approved_orgs %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #28a745; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                            <div>
+                                <h3 style="margin: 0; color: var(--primary-blue);">{{ org.name }}</h3>
+                                <small style="color: #666;">
+                                    {{ org.category.replace('-', ' ')|title }} | Admin: {{ org.admin_user.full_name }} ({{ org.admin_user.email }})
+                                </small>
+                            </div>
+                            <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="color: #28a745; font-weight: 600; font-size: 13px;">View Public Page &rarr;</a>
+                        </div>
+                        <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
+                            {% if org.reviewed_at %}Approved on {{ org.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}Approved{% endif %}
+                            {% if org.reviewer %} by {{ org.reviewer.full_name }}{% endif %}
+                            {% if org.review_remarks %} &mdash; Remarks: "{{ org.review_remarks }}"{% endif %}
+                        </p>
+                        <form method="POST" action="{{ url_for('moderation.reject_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
+                            <input type="text" name="remarks" placeholder="Reason to revoke/reject approval (required)" required style="flex: 1; padding: 8px 10px; font-size: 13px;">
+                            <button type="submit" class="btn-danger" style="width: auto; padding: 8px 16px; font-size: 13px;">Revoke Approval</button>
                         </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light);">No approved organizations yet.</p>
+            </div>
+        {% endif %}
+    </div>
 
-                        <form method="POST" action="{{ url_for('moderation.reject_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center;">
-                            <input type="text" name="remarks" placeholder="Reason for rejection (required)" required style="flex: 1; padding: 10px; font-size: 13px;">
-                            <button type="submit" class="btn-danger" style="width: auto; padding: 10px 18px;">Reject</button>
+    <div id="org-tab-rejected" style="display: none;">
+        {% if rejected_orgs %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for org in rejected_orgs %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #dc3545; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                            <div>
+                                <h3 style="margin: 0; color: var(--primary-blue);">{{ org.name }}</h3>
+                                <small style="color: #666;">
+                                    {{ org.category.replace('-', ' ')|title }} | Admin: {{ org.admin_user.full_name }} ({{ org.admin_user.email }})
+                                </small>
+                            </div>
+                            <span style="background: #f8d7da; color: #721c24; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">REJECTED</span>
+                        </div>
+                        <p style="font-size: 13px; color: #721c24; margin-bottom: 12px;">
+                            <strong>Reason:</strong> {{ org.review_remarks or 'No remarks provided.' }}
+                            {% if org.reviewed_at %} ({{ org.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}){% endif %}
+                        </p>
+                        <form method="POST" action="{{ url_for('moderation.approve_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
+                            <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 8px 10px; font-size: 13px;">
+                            <button type="submit" style="background: #28a745; color: white; width: auto; padding: 8px 16px; font-size: 13px;">Approve Anyway</button>
                         </form>
                     </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
-            <p style="color: var(--text-light); font-size: 15px;">No pending organization registrations right now.</p>
-        </div>
-    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light);">No rejected organization registrations.</p>
+            </div>
+        {% endif %}
+    </div>
 </div>
 
-<div id="mod-tab-approved" style="display: none;">
-    {% if approved_orgs %}
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-            {% for org in approved_orgs %}
-                <div style="background: white; border: 1px solid #eee; border-left: 4px solid #28a745; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-                        <div>
-                            <h3 style="margin: 0; color: var(--primary-blue);">{{ org.name }}</h3>
-                            <small style="color: #666;">
-                                {{ org.category.replace('-', ' ')|title }} | Admin: {{ org.admin_user.full_name }} ({{ org.admin_user.email }})
-                            </small>
-                        </div>
-                        <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="color: #28a745; font-weight: 600; font-size: 13px;">View Public Page &rarr;</a>
-                    </div>
-                    <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
-                        {% if org.reviewed_at %}Approved on {{ org.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}Approved{% endif %}
-                        {% if org.reviewer %} by {{ org.reviewer.full_name }}{% endif %}
-                        {% if org.review_remarks %} &mdash; Remarks: "{{ org.review_remarks }}"{% endif %}
-                    </p>
-                    <form method="POST" action="{{ url_for('moderation.reject_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
-                        <input type="text" name="remarks" placeholder="Reason to revoke/reject approval (required)" required style="flex: 1; padding: 8px 10px; font-size: 13px;">
-                        <button type="submit" class="btn-danger" style="width: auto; padding: 8px 16px; font-size: 13px;">Revoke Approval</button>
-                    </form>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
-            <p style="color: var(--text-light);">No approved organizations yet.</p>
-        </div>
-    {% endif %}
-</div>
+<div id="mod-section-announcements" style="display: {% if active_section == 'announcements' %}block{% else %}none{% endif %};">
+    <div style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; flex-wrap: wrap;">
+        <button class="ann-tab-btn" onclick="switchAnnTab('pending', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #003366; color: white; font-weight: 600;">
+            Pending Review ({{ pending_announcements|length }})
+        </button>
+        <button class="ann-tab-btn" onclick="switchAnnTab('approved', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
+            Approved ({{ approved_announcements|length }})
+        </button>
+        <button class="ann-tab-btn" onclick="switchAnnTab('rejected', this)" style="width: auto; padding: 10px 20px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0; color: #555; font-weight: 600;">
+            Rejected ({{ rejected_announcements|length }})
+        </button>
+    </div>
 
-<div id="mod-tab-rejected" style="display: none;">
-    {% if rejected_orgs %}
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-            {% for org in rejected_orgs %}
-                <div style="background: white; border: 1px solid #eee; border-left: 4px solid #dc3545; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-                        <div>
-                            <h3 style="margin: 0; color: var(--primary-blue);">{{ org.name }}</h3>
-                            <small style="color: #666;">
-                                {{ org.category.replace('-', ' ')|title }} | Admin: {{ org.admin_user.full_name }} ({{ org.admin_user.email }})
-                            </small>
+    <div id="ann-tab-pending" style="display: block;">
+        {% if pending_announcements %}
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                {% for post in pending_announcements %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #f39c12; border-radius: 8px; padding: 24px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                            <div>
+                                <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-red); display: block; margin-bottom: 4px;">
+                                    {{ post.organization.name }} ({{ post.organization.category.replace('-', ' ') }})
+                                </span>
+                                <h2 style="margin: 0; color: var(--primary-blue); font-size: 21px;">{{ post.title }}</h2>
+                                <small style="color: #888;">
+                                    Submitted {{ (post.submitted_at or post.created_at).strftime('%b %d, %Y %I:%M %p') }} by {{ post.organization.admin_user.full_name }} ({{ post.organization.admin_user.email }})
+                                </small>
+                            </div>
+                            <a href="{{ url_for('home.public_org_page', slug=post.organization.slug) }}" target="_blank" style="background: #eef2f5; color: var(--primary-blue); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                                View Org &rarr;
+                            </a>
                         </div>
-                        <span style="background: #f8d7da; color: #721c24; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">REJECTED</span>
+
+                        <div style="background: #f9fafb; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
+                            <p style="margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: #333;">{{ post.content }}</p>
+                            {% if post.image_url %}
+                                <div style="margin-top: 14px;">
+                                    <img src="{{ post.image_url if post.image_url.startswith('http') else url_for('static', filename=post.image_url) }}" style="max-width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb;">
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; border-top: 1px solid #eee; padding-top: 16px;">
+                            <form method="POST" action="{{ url_for('moderation.approve_announcement', announcement_id=post.id) }}" style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 10px; font-size: 13px;">
+                                <button type="submit" style="background: #28a745; color: white; width: auto; padding: 10px 18px;">Approve</button>
+                            </form>
+
+                            <form method="POST" action="{{ url_for('moderation.reject_announcement', announcement_id=post.id) }}" style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" name="remarks" placeholder="Reason for rejection (required)" required style="flex: 1; padding: 10px; font-size: 13px;">
+                                <button type="submit" class="btn-danger" style="width: auto; padding: 10px 18px;">Reject</button>
+                            </form>
+                        </div>
                     </div>
-                    <p style="font-size: 13px; color: #721c24; margin-bottom: 12px;">
-                        <strong>Reason:</strong> {{ org.review_remarks or 'No remarks provided.' }}
-                        {% if org.reviewed_at %} ({{ org.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}){% endif %}
-                    </p>
-                    <form method="POST" action="{{ url_for('moderation.approve_organization', org_id=org.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
-                        <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 8px 10px; font-size: 13px;">
-                        <button type="submit" style="background: #28a745; color: white; width: auto; padding: 8px 16px; font-size: 13px;">Approve Anyway</button>
-                    </form>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
-            <p style="color: var(--text-light);">No rejected organization registrations.</p>
-        </div>
-    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light); font-size: 15px;">No pending announcements right now.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="ann-tab-approved" style="display: none;">
+        {% if approved_announcements %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in approved_announcements %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #28a745; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                            <div>
+                                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-red);">{{ post.organization.name }}</span>
+                                <h3 style="margin: 2px 0 0 0; color: var(--primary-blue);">{{ post.title }}</h3>
+                            </div>
+                            <span style="background: #d4edda; color: #155724; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">APPROVED</span>
+                        </div>
+                        <p style="font-size: 14px; color: #444; margin-bottom: 10px; white-space: pre-wrap; word-break: break-word;">{{ post.content }}</p>
+                        <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                            {% if post.reviewed_at %}Approved on {{ post.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}{% else %}Approved{% endif %}
+                            {% if post.reviewer %} by {{ post.reviewer.full_name }}{% endif %}
+                            {% if post.review_remarks %} &mdash; Remarks: "{{ post.review_remarks }}"{% endif %}
+                        </p>
+                        <form method="POST" action="{{ url_for('moderation.reject_announcement', announcement_id=post.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
+                            <input type="text" name="remarks" placeholder="Reason to unpublish/reject announcement (required)" required style="flex: 1; padding: 8px 10px; font-size: 13px;">
+                            <button type="submit" class="btn-danger" style="width: auto; padding: 8px 16px; font-size: 13px;">Revoke Approval</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light);">No approved announcements yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="ann-tab-rejected" style="display: none;">
+        {% if rejected_announcements %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in rejected_announcements %}
+                    <div style="background: white; border: 1px solid #eee; border-left: 4px solid #dc3545; border-radius: 8px; padding: 20px; box-shadow: var(--card-shadow);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                            <div>
+                                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-red);">{{ post.organization.name }}</span>
+                                <h3 style="margin: 2px 0 0 0; color: var(--primary-blue);">{{ post.title }}</h3>
+                            </div>
+                            <span style="background: #f8d7da; color: #721c24; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">REJECTED</span>
+                        </div>
+                        <p style="font-size: 14px; color: #444; margin-bottom: 10px; white-space: pre-wrap; word-break: break-word;">{{ post.content }}</p>
+                        <p style="font-size: 13px; color: #721c24; margin-bottom: 12px;">
+                            <strong>Reason:</strong> {{ post.review_remarks or 'No remarks provided.' }}
+                            {% if post.reviewed_at %} ({{ post.reviewed_at.strftime('%b %d, %Y %I:%M %p') }}){% endif %}
+                        </p>
+                        <form method="POST" action="{{ url_for('moderation.approve_announcement', announcement_id=post.id) }}" style="display: flex; gap: 10px; align-items: center; max-width: 550px;">
+                            <input type="text" name="remarks" placeholder="Approval note (optional)" style="flex: 1; padding: 8px 10px; font-size: 13px;">
+                            <button type="submit" style="background: #28a745; color: white; width: auto; padding: 8px 16px; font-size: 13px;">Approve Anyway</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 45px; background: white; border-radius: 8px; box-shadow: var(--card-shadow);">
+                <p style="color: var(--text-light);">No rejected announcements.</p>
+            </div>
+        {% endif %}
+    </div>
 </div>
 
 <script>
-    function switchModTab(tabName, btnElement) {
-        document.getElementById('mod-tab-pending').style.display = 'none';
-        document.getElementById('mod-tab-approved').style.display = 'none';
-        document.getElementById('mod-tab-rejected').style.display = 'none';
+    function switchSection(sectionName) {
+        const orgSection = document.getElementById('mod-section-orgs');
+        const annSection = document.getElementById('mod-section-announcements');
+        const orgBtn = document.getElementById('section-btn-orgs');
+        const annBtn = document.getElementById('section-btn-announcements');
 
-        const buttons = document.getElementsByClassName('mod-tab-btn');
+        if (sectionName === 'announcements') {
+            orgSection.style.display = 'none';
+            annSection.style.display = 'block';
+            annBtn.style.background = '#003366';
+            annBtn.style.color = 'white';
+            orgBtn.style.background = 'white';
+            orgBtn.style.color = '#003366';
+        } else {
+            annSection.style.display = 'none';
+            orgSection.style.display = 'block';
+            orgBtn.style.background = '#003366';
+            orgBtn.style.color = 'white';
+            annBtn.style.background = 'white';
+            annBtn.style.color = '#003366';
+        }
+    }
+
+    function switchOrgTab(tabName, btnElement) {
+        document.getElementById('org-tab-pending').style.display = 'none';
+        document.getElementById('org-tab-approved').style.display = 'none';
+        document.getElementById('org-tab-rejected').style.display = 'none';
+
+        const buttons = document.getElementsByClassName('org-tab-btn');
         for (let i = 0; i < buttons.length; i++) {
             buttons[i].style.background = '#f0f0f0';
             buttons[i].style.color = '#555';
         }
 
-        document.getElementById('mod-tab-' + tabName).style.display = 'block';
+        document.getElementById('org-tab-' + tabName).style.display = 'block';
+        btnElement.style.background = '#003366';
+        btnElement.style.color = 'white';
+    }
+
+    function switchAnnTab(tabName, btnElement) {
+        document.getElementById('ann-tab-pending').style.display = 'none';
+        document.getElementById('ann-tab-approved').style.display = 'none';
+        document.getElementById('ann-tab-rejected').style.display = 'none';
+
+        const buttons = document.getElementsByClassName('ann-tab-btn');
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].style.background = '#f0f0f0';
+            buttons[i].style.color = '#555';
+        }
+
+        document.getElementById('ann-tab-' + tabName).style.display = 'block';
         btnElement.style.background = '#003366';
         btnElement.style.color = 'white';
     }

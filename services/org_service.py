@@ -157,23 +157,82 @@ class OrgService:
     @staticmethod
     def create_announcement(org_id, form, image_file):
         from services.upload_service import UploadService
-        
-        # Save the image if one was uploaded
+
         image_url = UploadService.save_image(image_file)
-        
+
         announcement = Announcement(
-            org_id=org_id, 
-            title=form.get("title"), 
-            content=form.get("content"),
-            image_url=image_url
+            org_id=org_id,
+            title=(form.get("title") or "").strip(),
+            content=(form.get("content") or "").strip(),
+            image_url=image_url,
+            status=Announcement.STATUS_PENDING,
+            submitted_at=datetime.utcnow(),
         )
         db.session.add(announcement)
         db.session.commit()
         return announcement
 
     @staticmethod
+    def resubmit_announcement(announcement_id, org_id, form, image_file=None):
+        from services.upload_service import UploadService
+
+        announcement = Announcement.query.filter_by(id=announcement_id, org_id=org_id).first()
+        if not announcement:
+            return False, "Announcement not found."
+
+        clean_title = (form.get("title") or "").strip()
+        clean_content = (form.get("content") or "").strip()
+        if not clean_title or not clean_content:
+            return False, "Title and content are required."
+
+        announcement.title = clean_title
+        announcement.content = clean_content
+        if image_file and image_file.filename:
+            new_image = UploadService.save_image(image_file)
+            if new_image:
+                announcement.image_url = new_image
+
+        announcement.status = Announcement.STATUS_PENDING
+        announcement.submitted_at = datetime.utcnow()
+        announcement.reviewed_by = None
+        announcement.reviewed_at = None
+        announcement.review_remarks = None
+
+        db.session.commit()
+        return True, announcement
+
+    @staticmethod
+    def approve_announcement(announcement_id, moderator_id, remarks=None):
+        announcement = Announcement.query.get(announcement_id)
+        if not announcement:
+            return False, "Announcement not found."
+
+        announcement.status = Announcement.STATUS_APPROVED
+        announcement.reviewed_by = moderator_id
+        announcement.reviewed_at = datetime.utcnow()
+        announcement.review_remarks = (remarks or "").strip() or None
+        db.session.commit()
+        return True, announcement
+
+    @staticmethod
+    def reject_announcement(announcement_id, moderator_id, remarks):
+        announcement = Announcement.query.get(announcement_id)
+        if not announcement:
+            return False, "Announcement not found."
+
+        clean_remarks = (remarks or "").strip()
+        if not clean_remarks:
+            return False, "Please provide a reason or remarks when rejecting an announcement."
+
+        announcement.status = Announcement.STATUS_REJECTED
+        announcement.reviewed_by = moderator_id
+        announcement.reviewed_at = datetime.utcnow()
+        announcement.review_remarks = clean_remarks
+        db.session.commit()
+        return True, announcement
+
+    @staticmethod
     def delete_announcement(announcement_id, org_id):
-        # Ensure the announcement belongs to this org before deleting
         announcement = Announcement.query.filter_by(id=announcement_id, org_id=org_id).first()
         if announcement:
             db.session.delete(announcement)

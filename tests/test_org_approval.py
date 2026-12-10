@@ -191,11 +191,12 @@ class OrgApprovalWorkflowTestCase(unittest.TestCase):
         self._login("student@gbox.adnu.edu.ph", "studpass")
         home_after = self.client.get("/")
         self.assertIn(b"Computer Science Society", home_after.data)
-        self.assertIn(b"Hidden Announcement", home_after.data)
+        self.assertNotIn(b"Hidden Announcement", home_after.data)
 
         public_after = self.client.get(f"/org/{org.slug}")
         self.assertEqual(public_after.status_code, 200)
         self.assertIn(b"CS Lanyard", public_after.data)
+        self.assertNotIn(b"Hidden Announcement", public_after.data)
 
         order_ok_after, _ = OrderService.create_order(student.user_id, prod.id, 1)
         self.assertTrue(order_ok_after)
@@ -247,8 +248,24 @@ class OrgApprovalWorkflowTestCase(unittest.TestCase):
         db.session.add_all([approved_org, pending_org])
         db.session.flush()
         db.session.add_all([
-            Announcement(org_id=approved_org.id, title="Robotics Expo", content="Open to all"),
-            Announcement(org_id=pending_org.id, title="Robotics Secret", content="Should stay hidden"),
+            Announcement(
+                org_id=approved_org.id,
+                title="Robotics Expo",
+                content="Open to all",
+                status=Announcement.STATUS_APPROVED,
+            ),
+            Announcement(
+                org_id=approved_org.id,
+                title="Robotics Unapproved Post",
+                content="Still pending review",
+                status=Announcement.STATUS_PENDING,
+            ),
+            Announcement(
+                org_id=pending_org.id,
+                title="Robotics Secret",
+                content="Should stay hidden",
+                status=Announcement.STATUS_APPROVED,
+            ),
         ])
         db.session.commit()
 
@@ -264,12 +281,123 @@ class OrgApprovalWorkflowTestCase(unittest.TestCase):
         self.assertEqual(search_resp.status_code, 200)
         self.assertIn(b"AdNU Robotics", search_resp.data)
         self.assertIn(b"Robotics Expo", search_resp.data)
+        self.assertNotIn(b"Robotics Unapproved Post", search_resp.data)
         self.assertNotIn(b"AdNU Robotics Pending", search_resp.data)
         self.assertNotIn(b"Robotics Secret", search_resp.data)
 
         pub_resp = self.client.get("/org/adnu-robotics")
         self.assertEqual(pub_resp.status_code, 200)
+        self.assertIn(b"Robotics Expo", pub_resp.data)
+        self.assertNotIn(b"Robotics Unapproved Post", pub_resp.data)
         self.assertEqual(PageView.query.filter_by(org_id=approved_org.id).count(), 1)
+
+    def test_announcement_approval_and_resubmission_workflow(self):
+        ok, mod = AuthService.create_moderator("Mod", "annmod@adnu.edu.ph", "modpass")
+        self.assertTrue(ok)
+        AuthService.register("Org Admin", "org@gbox.adnu.edu.ph", "orgpass", "org_admin")
+        AuthService.register("Student", "stud@gbox.adnu.edu.ph", "studpass", "student")
+
+        org_user = User.query.filter_by(email="org@gbox.adnu.edu.ph").first()
+        org = Organization(
+            user_id=org_user.user_id,
+            name="Gaming Guild",
+            slug="gaming-guild",
+            category="extra-curricular",
+            status=Organization.STATUS_APPROVED,
+            reviewed_by=mod.user_id,
+        )
+        db.session.add(org)
+        db.session.commit()
+
+        self._login("org@gbox.adnu.edu.ph", "orgpass")
+        create_resp = self.client.post(
+            "/dashboard/announcements/create",
+            data={"title": "Campus Tournament", "content": "Join our tournament this Friday!"},
+            follow_redirects=True,
+        )
+        self.assertEqual(create_resp.status_code, 200)
+        self.assertIn(b"Pending Approval", create_resp.data)
+
+        ann = Announcement.query.filter_by(org_id=org.id, title="Campus Tournament").first()
+        self.assertIsNotNone(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_PENDING)
+
+        non_mod_approve = self.client.post(
+            f"/moderation/announcements/{ann.id}/approve",
+            follow_redirects=False,
+        )
+        self.assertEqual(non_mod_approve.status_code, 302)
+        db.session.refresh(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_PENDING)
+
+        self._logout()
+        self._login("stud@gbox.adnu.edu.ph", "studpass")
+        self.assertNotIn(b"Campus Tournament", self.client.get("/").data)
+        self.assertNotIn(b"Campus Tournament", self.client.get("/org/gaming-guild").data)
+
+        self._logout()
+        self._login("annmod@adnu.edu.ph", "modpass")
+        mod_page = self.client.get("/moderation/?section=announcements")
+        self.assertEqual(mod_page.status_code, 200)
+        self.assertIn(b"Campus Tournament", mod_page.data)
+
+        empty_reject = self.client.post(
+            f"/moderation/announcements/{ann.id}/reject",
+            data={"remarks": "   "},
+            follow_redirects=True,
+        )
+        self.assertEqual(empty_reject.status_code, 200)
+        db.session.refresh(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_PENDING)
+
+        reject_resp = self.client.post(
+            f"/moderation/announcements/{ann.id}/reject",
+            data={"remarks": "Please include venue and time details."},
+            follow_redirects=True,
+        )
+        self.assertEqual(reject_resp.status_code, 200)
+        db.session.refresh(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_REJECTED)
+        self.assertEqual(ann.review_remarks, "Please include venue and time details.")
+        self.assertEqual(ann.reviewed_by, mod.user_id)
+
+        self._logout()
+        self._login("org@gbox.adnu.edu.ph", "orgpass")
+        org_ann_page = self.client.get("/dashboard/announcements")
+        self.assertIn(b"Rejected", org_ann_page.data)
+        self.assertIn(b"Please include venue and time details.", org_ann_page.data)
+
+        resubmit_resp = self.client.post(
+            f"/dashboard/announcements/{ann.id}/resubmit",
+            data={
+                "title": "Campus Tournament 2026",
+                "content": "Join our tournament this Friday at 3 PM in Kostka Hall!",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resubmit_resp.status_code, 200)
+        db.session.refresh(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_PENDING)
+        self.assertEqual(ann.title, "Campus Tournament 2026")
+        self.assertIsNone(ann.review_remarks)
+
+        self._logout()
+        self._login("annmod@adnu.edu.ph", "modpass")
+        approve_resp = self.client.post(
+            f"/moderation/announcements/{ann.id}/approve",
+            data={"remarks": "Venue verified."},
+            follow_redirects=True,
+        )
+        self.assertEqual(approve_resp.status_code, 200)
+        db.session.refresh(ann)
+        self.assertEqual(ann.status, Announcement.STATUS_APPROVED)
+        self.assertEqual(ann.reviewed_by, mod.user_id)
+        self.assertIsNotNone(ann.reviewed_at)
+
+        self._logout()
+        self._login("stud@gbox.adnu.edu.ph", "studpass")
+        self.assertIn(b"Campus Tournament 2026", self.client.get("/").data)
+        self.assertIn(b"Campus Tournament 2026", self.client.get("/org/gaming-guild").data)
 
 
 if __name__ == "__main__":
