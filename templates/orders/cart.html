@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Cart | OrgHub AdNU{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 2rem auto; padding: 0 1rem;">
+    <h1 style="color: #003366; margin-bottom: 1.5rem;">Shopping Cart</h1>
+
+    {% if cart_items %}
+        <div style="background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #e5e7eb;">
+                        <th style="padding: 0.75rem;">Product</th>
+                        <th style="padding: 0.75rem;">Organization</th>
+                        <th style="padding: 0.75rem;">Price</th>
+                        <th style="padding: 0.75rem;">Quantity (Bulk)</th>
+                        <th style="padding: 0.75rem;">Subtotal</th>
+                        <th style="padding: 0.75rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                        <td style="padding: 0.75rem; font-weight: 600;">{{ item.product.name }}</td>
+                        <td style="padding: 0.75rem; color: #4b5563;">{{ item.product.organization.name }}</td>
+                        <td style="padding: 0.75rem;">₱{{ "%.2f"|format(item.product.price) }}</td>
+                        <td style="padding: 0.75rem;">
+                            <form action="{{ url_for('orders.update_cart', product_id=item.product.id) }}" method="POST" style="display: flex; align-items: center; gap: 6px;">
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" style="width: 70px; padding: 5px; border: 1px solid #d1d5db; border-radius: 4px;">
+                                <button type="submit" style="background: #003366; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Update</button>
+                            </form>
+                            <small style="color: #6b7280;">Max: {{ item.product.stock }}</small>
+                        </td>
+                        <td style="padding: 0.75rem; font-weight: 600;">₱{{ "%.2f"|format(item.subtotal) }}</td>
+                        <td style="padding: 0.75rem;">
+                            <form action="{{ url_for('orders.remove_from_cart', product_id=item.product.id) }}" method="POST">
+                                <button type="submit" style="background: #dc2626; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="font-size: 1.1rem; color: #4b5563;">Grand Total:</span>
+                    <strong style="font-size: 1.5rem; color: #003366; margin-left: 0.5rem;">₱{{ "%.2f"|format(grand_total) }}</strong>
+                </div>
+                <form action="{{ url_for('orders.checkout_cart') }}" method="POST">
+                    <button type="submit" style="background: #16a34a; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 1rem; cursor: pointer;">
+                        Place Bulk Order (Pay at Pickup)
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div style="background: white; border-radius: 8px; padding: 3rem; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+            <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 1rem;">Your cart is currently empty.</p>
+            <a href="{{ url_for('home.index') }}" style="background: #003366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600;">Browse Organizations</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

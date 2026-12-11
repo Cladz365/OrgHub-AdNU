@@ -1,9 +1,20 @@
+<<<<<<< Updated upstream
 import json
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from utils.decorators import org_admin_required, approved_org_required
 from services.org_service import OrgService
 from services.order_service import OrderService
 from models import User, Organization, Product, Announcement, PageView, Order
+=======
+from    extensions              import db
+from    models                  import User, Product, Announcement, PageView, Order, OrgMembership
+import  json
+from    flask                   import Blueprint, render_template, request, redirect, url_for, flash, session
+from    utils.decorators        import org_admin_required
+from    services.org_service    import OrgService
+from    services.order_service  import OrderService
+from    models                  import User, Product, Announcement, PageView, Order
+>>>>>>> Stashed changes
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
 
@@ -15,11 +26,20 @@ def index():
         return redirect(url_for('dashboard.setup_org'))
 
     org = user.organization
+<<<<<<< Updated upstream
     if not org.is_approved:
         return render_template("dashboard/approval_status.html", org=org)
 
     # Get some quick stats for the overview
     total_announcements = len([a for a in org.announcements if a.is_approved])
+=======
+
+    pending_members = []
+    if org.category == 'extra-curricular':
+        pending_members = OrgMembership.query.filter_by(org_id=org.id, status='pending').order_by(OrgMembership.joined_at.desc()).all()
+
+    total_announcements = len(org.announcements)
+>>>>>>> Stashed changes
     total_merch = len(org.products)
     total_views = PageView.query.filter_by(org_id=org.id).count()
 
@@ -28,7 +48,8 @@ def index():
         org=org, 
         total_announcements=total_announcements,
         total_merch=total_merch,
-        total_views=total_views
+        total_views=total_views,
+        pending_members=pending_members
     )
 
 @dashboard_bp.route("/announcements")
@@ -282,3 +303,47 @@ def inject_pending_orders():
             count = Order.query.filter_by(org_id=user.organization.id, status='Pending').count()
             return dict(pending_orders_count=count)
     return dict(pending_orders_count=0)
+
+@dashboard_bp.route("/members")
+@org_admin_required
+def members():
+    user = User.query.get(session["user_id"])
+    if not user.organization:
+        return redirect(url_for('dashboard.setup_org'))
+
+    org = user.organization
+    pending_members = OrgMembership.query.filter_by(org_id=org.id, status='pending').order_by(OrgMembership.joined_at.desc()).all()
+    approved_members = OrgMembership.query.filter_by(org_id=org.id, status='approved').order_by(OrgMembership.joined_at.desc()).all()
+
+    return render_template(
+        "dashboard/members.html",
+        org=org,
+        pending_members=pending_members,
+        approved_members=approved_members
+    )
+
+@dashboard_bp.route("/members/<int:membership_id>/<action>", methods=["POST"])
+@org_admin_required
+def update_membership(membership_id, action):
+    user = User.query.get(session["user_id"])
+    membership = OrgMembership.query.filter_by(id=membership_id, org_id=user.organization.id).first_or_404()
+
+    if action == "approve":
+        membership.status = "approved"
+        flash(f"{membership.user.full_name} has been approved!")
+    elif action == "reject":
+        membership.status = "rejected"
+        flash(f"{membership.user.full_name}'s request was rejected.")
+
+    db.session.commit()
+    return redirect(url_for('dashboard.members'))
+
+@dashboard_bp.app_context_processor
+def inject_pending_counts():
+    if session.get('role') == 'org_admin' and 'user_id' in session:
+        user = User.query.get(session['user_id'])
+        if user and user.organization:
+            orders_count = Order.query.filter_by(org_id=user.organization.id, status='Pending').count()
+            members_count = OrgMembership.query.filter_by(org_id=user.organization.id, status='pending').count()
+            return dict(pending_orders_count=orders_count, pending_members_count=members_count)
+    return dict(pending_orders_count=0, pending_members_count=0)

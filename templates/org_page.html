@@ -108,10 +108,27 @@
         </div>
         
         {% if session.get('role') == 'org_admin' and session.get('user_id') == org.user_id %}
-            <div style="margin-left: auto;">
-                <a href="{{ url_for('dashboard.settings') }}" style="background: #003366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600;">Edit Page</a>
-            </div>
+            <a href="{{ url_for('dashboard.settings') }}" class="btn">Edit Page</a>
+        {% elif org.category == 'extra-curricular' %}
+            {% if not session.get('user_id') %}
+                <a href="{{ url_for('auth.login') }}" class="btn">Log in to Join</a>
+            {% elif session.get('role') == 'student' %}
+                {% if not membership %}
+                    <form action="{{ url_for('home.join_org', org_id=org.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-primary">Join Organization</button>
+                    </form>
+                {% elif membership.status == 'pending' %}
+                    <button type="button" class="btn" disabled style="opacity: 100; color: #919191 !important; cursor: not-allowed;">Pending Approval</button>
+                {% elif membership.status == 'approved' %}
+                    <span class="btn" style="background-color: #16a34a; color: white; cursor: default;">✓ Member</span>
+                {% elif membership.status == 'rejected' %}
+                    <form action="{{ url_for('home.join_org', org_id=org.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn">Re-apply to Join</button>
+                    </form>
+                {% endif %}
+            {% endif %}
         {% endif %}
+
     </div>
 </div>
 
@@ -224,8 +241,26 @@
         <p id="merchModalDesc" style="color: #444; line-height: 1.6; white-space: pre-wrap; word-break: break-word;"></p>
         <p id="merchModalStock" style="font-weight: bold; color: #c0392b;"></p>
         
+<<<<<<< Updated upstream
         <form id="checkoutForm" method="POST" action="" style="margin-top: 20px;">
             <button type="submit" id="checkoutBtn" style="width: 100%; padding: 12px; background: #003366; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;">Order Item (Pay at Pickup)</button>
+=======
+        <!-- CHECKOUT FORM -->
+        <form id="checkoutForm" method="POST" style="margin-top: 15px;">
+            <div style="margin-bottom: 12px;">
+                <label for="merchModalQty" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #333;">Quantity (Bulk Orders Supported):</label>
+                <input type="number" id="merchModalQty" name="quantity" value="1" min="1" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" id="addToCartBtn" style="flex: 1; background: #003366; color: white; padding: 12px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    + Add to Cart
+                </button>
+                <button type="submit" id="buyNowBtn" style="flex: 1; background: #28a745; color: white; padding: 12px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    Buy Now
+                </button>
+            </div>
+>>>>>>> Stashed changes
         </form>
     </div>
 </div>
@@ -245,14 +280,17 @@
 </div>
 
 <script>
-    // --- MERCH MODAL LOGIC ---
+    // --- [NEW] MERCH MODAL LOGIC ---
     function handleMerchClick(element) {
         if (element.dataset.stock == '0') return;
+
+        const productId = element.dataset.id;
+        const maxStock = element.dataset.stock;
 
         document.getElementById('merchModalTitle').innerText = element.dataset.name;
         document.getElementById('merchModalPrice').innerText = element.dataset.price;
         document.getElementById('merchModalDesc').innerText = element.dataset.desc || "No description provided.";
-        document.getElementById('merchModalStock').innerText = `Stock Available: ${element.dataset.stock}`;
+        document.getElementById('merchModalStock').innerText = `Stock Available: ${maxStock}`;
         
         const imgElement = document.getElementById('merchModalImg');
         if (element.dataset.image) {
@@ -261,8 +299,22 @@
         } else {
             imgElement.style.display = 'none';
         }
-        
-        document.getElementById('checkoutForm').action = `/orders/checkout/${element.dataset.id}`;
+
+        const qtyInput = document.getElementById('merchModalQty');
+        qtyInput.value = 1;
+        qtyInput.max = maxStock;
+
+        const form = document.getElementById('checkoutForm');
+        form.action = `/orders/cart/add/${productId}`;
+
+        document.getElementById('addToCartBtn').onclick = function() {
+            form.action = `/orders/cart/add/${productId}`;
+        };
+
+        document.getElementById('buyNowBtn').onclick = function() {
+            form.action = `/orders/checkout/${productId}`;
+        };
+
         document.getElementById('merchModal').style.display = 'flex';
     }
 

@@ -28,7 +28,10 @@
                 <div style="margin-bottom: 20px;">
                     {% for item in order.items %}
                         <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px;">
-                            <span><strong>{{ item.quantity }}x</strong> {{ item.product.name }}</span>
+                            <span>
+                                <strong>{{ item.quantity }}x</strong> {{ item.product.name }} — ₱{{ "%.2f"|format(item.price_at_time) }} each 
+                                <strong>(₱{{ "%.2f"|format(item.price_at_time * item.quantity) }})</strong>
+                            </span>
                             <span>₱{{ "%.2f"|format(item.price_at_time) }}</span>
                         </div>
                     {% endfor %}

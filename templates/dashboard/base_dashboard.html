@@ -34,6 +34,20 @@
         <a href="{{ url_for('home.public_org_page', slug=org.slug) }}" target="_blank" style="color: #28a745;">View Public Page &rarr;</a>
     </div>
 
+<<<<<<< Updated upstream
+=======
+    {% if org.category == 'extra-curricular' %}
+        <a href="{{ url_for('dashboard.members') }}" class="nav-item">
+            Members
+            {% if pending_members_count > 0 %}
+                <span class="badge">{{ pending_members_count }}</span>
+            {% endif %}
+        </a>
+    {% endif %}
+
+
+    <!-- Main Content Area -->
+>>>>>>> Stashed changes
     <div class="dash-main">
         {% block dashboard_content %}{% endblock %}
     </div>

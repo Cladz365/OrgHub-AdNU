@@ -30,10 +30,20 @@
                     <div style="margin-bottom: 20px;">
                         {% for item in order.items %}
                             <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #eee;">
-                                <span>{{ item.quantity }}x {{ item.product.name }}</span>
-                                <span>₱{{ "%.2f"|format(item.price_at_time) }}</span>
+                                <span>
+                                    <strong>
+                                        {{ item.quantity }}x
+                                    </strong> 
+                                        {{ item.product.name }} (₱{{ "%.2f"|format(item.price_at_time) }} each)
+                                </span>
+                                <span>
+                                    <strong>
+                                        ₱{{ "%.2f"|format(item.price_at_time * item.quantity) }}
+                                    </strong>
+                                </span>
                             </div>
                         {% endfor %}
+
                     </div>
 
                     <form method="POST" action="{{ url_for('dashboard.update_order', order_id=order.id) }}" style="background: #f9f9f9; padding: 15px; border-radius: 6px;">

@@ -36,6 +36,11 @@ class Organization(db.Model):
     reviewer = db.relationship('User', foreign_keys=[reviewed_by])
     announcements = db.relationship('Announcement', backref='organization', lazy=True, cascade="all, delete-orphan")
     products = db.relationship('Product', backref='organization', lazy=True, cascade="all, delete-orphan")
+    
+    announcements = db.relationship('Announcement', backref='organization', lazy=True, cascade="all, delete-orphan")
+    products = db.relationship('Product', backref='organization', lazy=True, cascade="all, delete-orphan")
+    memberships = db.relationship('OrgMembership', backref='organization', lazy=True, cascade="all, delete-orphan")
+
 
     @property
     def is_approved(self):
@@ -77,3 +82,13 @@ class Product(db.Model):
     price = db.Column(db.Numeric(10, 2), nullable=False)
     image_url = db.Column(db.String(255), nullable=True)
     stock = db.Column(db.Integer, default=0)
+    
+class OrgMembership(db.Model):
+    __tablename__ = 'org_memberships'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.user_id'), nullable=False)
+    org_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='pending') # 'pending', 'approved', 'rejected'
+    joined_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref=db.backref('memberships', lazy=True, cascade="all, delete-orphan"))

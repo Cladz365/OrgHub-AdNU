@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}OrgHub AdNU{% endblock %} | AdNU</title>
+    <link rel="stylesheet" href="https://fontawesome.com/icons/classic/solid/cart-shopping">
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
@@ -109,6 +110,7 @@
         <div class="nav-links">
             {% if session.get("user_id") %}
                 
+<<<<<<< Updated upstream
                 {% if session.get("role") == "org_admin" %}
                     <a href="{{ url_for('dashboard.index') }}" class="nav-btn">Dashboard</a>
                 
@@ -124,6 +126,26 @@
                     <a href="{{ url_for('orders.my_orders') }}">My Orders</a>
                 {% endif %}
                 
+=======
+        {% if session.get("role") == "org_admin" %}
+            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+        {% else %}
+            {% set cart_count = session.get('cart', {}).values() | sum %}
+                <a href="{{ url_for('orders.view_cart') }}" style="display: inline-flex; align-items: center; gap: 6px;" title="Shopping Cart">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+                    </svg>
+                {% if cart_count > 0 %}
+                    <span style="background: #f59e0b; color: #003366; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; font-weight: bold;">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('orders.my_orders') }}">My Orders</a>
+        {% endif %}
+
+
+               
+                <!-- Profile Dropdown -->
+>>>>>>> Stashed changes
                 <div class="profile-dropdown">
                     <div class="dropdown-toggle">
                         Hi, {{ session["user_name"].split()[0] }} 
